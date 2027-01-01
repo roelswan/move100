@@ -64,7 +64,7 @@
             <div class="flex items-center gap-2">
                 <button onclick="openLoginModal()" id="active-user-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-[#e6ddd0] hover:border-[#ea4f2a] text-xs font-bold text-[#1f4733] shadow-xs transition">
                     <span id="header-avatar">👩</span>
-                    <span id="header-user-name" class="max-w-[90px] truncate">Mom</span>
+                    <span id="header-user-name" class="max-w-[90px] truncate">Roelene</span>
                     <span class="text-[10px] text-stone-400">▾</span>
                 </button>
                 <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-200/70 text-stone-600">
@@ -72,7 +72,7 @@
                 </span>
                 <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
                     <span class="text-base leading-none">🔥</span>
-                    <span id="header-streak" class="font-extrabold text-amber-700 text-sm">5</span>
+                    <span id="header-streak" class="font-extrabold text-amber-700 text-sm">0</span>
                     <span class="text-[11px] font-bold text-amber-600 uppercase">Days</span>
                 </div>
             </div>
@@ -166,48 +166,42 @@
 
             <!-- Preset Gentle Movements -->
             <div class="soft-card rounded-2xl p-5">
-                <h3 class="text-sm font-extrabold text-[#1f4733] mb-3">Quick Movement Ideas</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button onclick="addMovements(10, 'Shoulder Rolls')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
-                        <span class="flex items-center gap-2.5">
-                            <span class="text-xl">🧘‍♀️</span>
-                            <span>
-                                <span class="block text-sm font-bold text-stone-800">Shoulder Rolls</span>
-                                <span class="block text-[11px] text-stone-500">Warmup & posture</span>
-                            </span>
-                        </span>
-                        <span class="text-xs font-extrabold text-[#ea4f2a]">+10</span>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-extrabold text-[#1f4733]">Quick Movement Ideas</h3>
+                    <span id="movement-day-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Today's Set</span>
+                </div>
+                <div id="quick-movements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Populated dynamically by JS based on SA day -->
+                </div>
+            </div>
+
+            <!-- 3 Healthy Meal Ideas (Updates 2x per week) -->
+            <div class="soft-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-[#1f4733]">3 Healthy Meal Ideas</h3>
+                        <p class="text-[11px] text-stone-500">Fresh menu updates twice a week</p>
+                    </div>
+                    <span id="meal-menu-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Midweek Menu</span>
+                </div>
+                <div id="meal-ideas-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <!-- Populated dynamically by JS (updates twice a week) -->
+                </div>
+            </div>
+
+            <!-- Family Progress & Quick Kudos (Visible directly on your profile) -->
+            <div class="soft-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-[#1f4733]">Family Progress & Kudos</h3>
+                        <p class="text-[11px] text-stone-500">See how everyone is doing and cheer them on</p>
+                    </div>
+                    <button onclick="switchTab('family')" class="text-[11px] font-bold text-[#ea4f2a] hover:underline">
+                        View All →
                     </button>
-                    <button onclick="addMovements(15, 'Wall Push-Ups')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
-                        <span class="flex items-center gap-2.5">
-                            <span class="text-xl">💪</span>
-                            <span>
-                                <span class="block text-sm font-bold text-stone-800">Wall Push-Ups</span>
-                                <span class="block text-[11px] text-stone-500">Gentle strength</span>
-                            </span>
-                        </span>
-                        <span class="text-xs font-extrabold text-[#ea4f2a]">+15</span>
-                    </button>
-                    <button onclick="addMovements(20, 'Chair Squats')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
-                        <span class="flex items-center gap-2.5">
-                            <span class="text-xl">🦵</span>
-                            <span>
-                                <span class="block text-sm font-bold text-stone-800">Chair Squats</span>
-                                <span class="block text-[11px] text-stone-500">Low-impact legs</span>
-                            </span>
-                        </span>
-                        <span class="text-xs font-extrabold text-[#ea4f2a]">+20</span>
-                    </button>
-                    <button onclick="addMovements(10, 'Seated Twists')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
-                        <span class="flex items-center gap-2.5">
-                            <span class="text-xl">🌿</span>
-                            <span>
-                                <span class="block text-sm font-bold text-stone-800">Seated Twists</span>
-                                <span class="block text-[11px] text-stone-500">Core & spine</span>
-                            </span>
-                        </span>
-                        <span class="text-xs font-extrabold text-[#ea4f2a]">+10</span>
-                    </button>
+                </div>
+                <div id="home-family-preview" class="space-y-2.5">
+                    <!-- Populated by JS -->
                 </div>
             </div>
         </section>
@@ -252,7 +246,7 @@
     </main>
 
     <!-- Add Family Member Modal -->
-    <div id="member-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="member-modal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-[#f0e9df]">
             <h3 class="text-lg font-extrabold text-[#1f4733]">Add Family Member</h3>
             <p class="text-xs text-stone-500 mt-1 mb-4">Add Mom, Grandma, Sister, or Daughter to track together.</p>
@@ -366,7 +360,105 @@
                 month: '2-digit',
                 day: '2-digit'
             }).format(now); // YYYY-MM-DD
-            return { fullDate, saDateKey };
+            // Day number since epoch in SAST for daily/twice-weekly rotations
+            const saParts = saDateKey.split('-').map(Number);
+            const saUtcMidnight = Date.UTC(saParts[0], saParts[1] - 1, saParts[2]);
+            const dayIndex = Math.floor(saUtcMidnight / 86400000);
+            const weekdayShort = new Intl.DateTimeFormat('en-ZA', {
+                timeZone: 'Africa/Johannesburg',
+                weekday: 'short'
+            }).format(now);
+            return { fullDate, saDateKey, dayIndex, weekdayShort };
+        }
+
+        // Daily rotating movement sequences (light weights every second day)
+        const BODYWEIGHT_MOVEMENT_SETS = [
+            [
+                { icon: '🧘‍♀️', name: 'Shoulder Rolls', desc: 'Warmup & posture', amount: 10 },
+                { icon: '💪', name: 'Wall Push-Ups', desc: 'Gentle strength', amount: 15 },
+                { icon: '🦵', name: 'Chair Squats', desc: 'Low-impact legs', amount: 20 },
+                { icon: '🌿', name: 'Seated Twists', desc: 'Core & spine', amount: 10 }
+            ],
+            [
+                { icon: '🐈', name: 'Cat-Cow Stretch', desc: 'Gentle spine flow', amount: 10 },
+                { icon: '🍑', name: 'Glute Bridges', desc: 'Core & hips', amount: 15 },
+                { icon: '🦶', name: 'Standing Calf Raises', desc: 'Balance & ankles', amount: 20 },
+                { icon: '🦋', name: 'Butterfly Stretch', desc: 'Hip opener', amount: 10 }
+            ],
+            [
+                { icon: '🙌', name: 'Chest Opener', desc: 'Upper body release', amount: 10 },
+                { icon: '🐕', name: 'Bird-Dog Reach', desc: 'Core stability', amount: 16 },
+                { icon: '⭕', name: 'Standing Hip Circles', desc: 'Pelvic mobility', amount: 14 },
+                { icon: '🐚', name: 'Side-Lying Clamshells', desc: 'Glute activation', amount: 20 }
+            ]
+        ];
+
+        const LIGHT_WEIGHT_MOVEMENT_SETS = [
+            [
+                { icon: '🏋️‍♀️', name: 'Seated Bicep Curls', desc: 'Light weights (1–2kg)', amount: 15 },
+                { icon: '🙆‍♀️', name: 'Light Lateral Raises', desc: 'Shoulders & posture', amount: 12 },
+                { icon: '🦵', name: 'Weighted Chair Squats', desc: 'Hold 1 light weight', amount: 15 },
+                { icon: '🧘‍♀️', name: 'Neck & Shoulder Rolls', desc: 'Gentle cooldown', amount: 10 }
+            ],
+            [
+                { icon: '💪', name: 'Seated Overhead Press', desc: 'Light weights (1–2kg)', amount: 12 },
+                { icon: '🛶', name: 'Bent-Over Light Rows', desc: 'Back strength', amount: 15 },
+                { icon: '🍑', name: 'Pelvic Tilts', desc: 'Core & lower back', amount: 15 },
+                { icon: '🌿', name: 'Seated Side Stretch', desc: 'Open side ribs', amount: 10 }
+            ]
+        ];
+
+        // Healthy Meal Ideas — rotates 2x per week (Mon–Wed vs Thu–Sun)
+        const MEAL_MENUS = [
+            {
+                badge: 'Early Week Menu',
+                meals: [
+                    { icon: '🥣', title: 'Overnight Oats', desc: 'Oats, chia seeds, plain yogurt & berries' },
+                    { icon: '🥗', title: 'Chicken & Avo Bowl', desc: 'Grilled chicken, baby spinach, avo & lemon' },
+                    { icon: '🐟', title: 'Herb Baked Fish', desc: 'Light hake with sweet potato & green beans' }
+                ]
+            },
+            {
+                badge: 'Late Week Menu',
+                meals: [
+                    { icon: '🥑', title: 'Avo & Egg Toast', desc: 'Seeded loaf, smashed avo & 2 poached eggs' },
+                    { icon: '🍲', title: 'Lentil Veggie Soup', desc: 'Warming red lentils, carrots & spinach' },
+                    { icon: '🍗', title: 'Lemon Chicken Tray', desc: 'Roast chicken, broccoli & baby potatoes' }
+                ]
+            },
+            {
+                badge: 'Fresh Start Menu',
+                meals: [
+                    { icon: '🍌', title: 'Peanut Butter Smoothie', desc: 'Banana, milk, oats & 1 tsp peanut butter' },
+                    { icon: '🥙', title: 'Hummus Veggie Wrap', desc: 'Wholewheat wrap, cucumber, feta & hummus' },
+                    { icon: '🥩', title: 'Quick Beef Stir-Fry', desc: 'Lean strips, peppers, snap peas & brown rice' }
+                ]
+            },
+            {
+                badge: 'Weekend Menu',
+                meals: [
+                    { icon: '🫐', title: 'Greek Yogurt Parfait', desc: 'Thick yogurt, nuts, cinnamon & seasonal fruit' },
+                    { icon: '🥗', title: 'Tuna Bean Salad', desc: 'Tuna, chickpeas, tomato & olive oil dressing' },
+                    { icon: '🍝', title: 'Zoodle Bolognese', desc: 'Lean mince tomato sauce over courgette ribbons' }
+                ]
+            }
+        ];
+
+        function getTodayMovements(dayIndex) {
+            const isWeightDay = dayIndex % 2 === 0;
+            if (isWeightDay) {
+                const set = LIGHT_WEIGHT_MOVEMENT_SETS[Math.floor(dayIndex / 2) % LIGHT_WEIGHT_MOVEMENT_SETS.length];
+                return { isWeightDay: true, items: set };
+            }
+            const set = BODYWEIGHT_MOVEMENT_SETS[Math.floor(dayIndex / 2) % BODYWEIGHT_MOVEMENT_SETS.length];
+            return { isWeightDay: false, items: set };
+        }
+
+        function getCurrentMealMenu(dayIndex, weekdayShort) {
+            const isLateWeek = ['Thu', 'Fri', 'Sat', 'Sun'].some(d => weekdayShort.startsWith(d));
+            const weekBlock = Math.floor(dayIndex / 7);
+            const menuIdx = ((weekBlock * 2) + (isLateWeek ? 1 : 0)) % MEAL_MENUS.length;
+            return MEAL_MENUS[menuIdx];
         }
 
         function buildSAWeekStrip(activeMember) {
@@ -395,22 +487,19 @@
             return days;
         }
 
-        const STORAGE_KEY = 'move100_sa_family_v2';
+        const STORAGE_KEY = 'move100_sa_family_v3';
         const { saDateKey: TODAY_SA_KEY } = getSADateInfo();
 
         const defaultState = {
             lastDateKey: TODAY_SA_KEY,
             activeUserId: null,
             family: [
-                { id: 'grandma', name: 'Grandma', avatar: '👵', count: 100, streak: 7, kudos: 4, completedDates: [TODAY_SA_KEY] },
-                { id: 'mom', name: 'Mom (Roelene)', avatar: '👩', count: 35, streak: 5, kudos: 3, completedDates: [] },
-                { id: 'sister', name: 'Sister', avatar: '👧', count: 50, streak: 3, kudos: 2, completedDates: [] }
+                { id: 'roelene', name: 'Roelene', avatar: '👩', count: 0, streak: 0, kudos: 0, completedDates: [] },
+                { id: 'mamma-joanie', name: 'Mamma Joanie', avatar: '👵', count: 0, streak: 0, kudos: 0, completedDates: [] },
+                { id: 'lize', name: 'Lize', avatar: '👧', count: 0, streak: 0, kudos: 0, completedDates: [] }
             ],
-            kudosFeed: [
-                { from: 'Grandma', to: 'Mom (Roelene)', badge: '🔥 On Fire!', time: '10m ago' },
-                { from: 'Sister', to: 'Grandma', badge: '👑 Move Queen', time: '1h ago' }
-            ],
-            selectedAvatar: '👵'
+            kudosFeed: [],
+            selectedAvatar: '👩'
         };
 
         // Load saved state from localStorage
@@ -538,6 +627,81 @@
                 </div>
             `).join('');
 
+            // Render Dynamic Quick Movement Ideas (Light weights every second day)
+            const movData = getTodayMovements(sa.dayIndex);
+            const movBadge = document.getElementById('movement-day-badge');
+            if (movBadge) {
+                movBadge.textContent = movData.isWeightDay ? '🏋️ Light Weights Day' : '🌿 Bodyweight Day';
+                movBadge.className = movData.isWeightDay
+                    ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300'
+                    : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+            }
+            const movGrid = document.getElementById('quick-movements-grid');
+            if (movGrid) {
+                movGrid.innerHTML = movData.items.map(item => `
+                    <button onclick="addMovements(${item.amount}, '${item.name}')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-xl">${item.icon}</span>
+                            <span>
+                                <span class="block text-sm font-bold text-stone-800">${item.name}</span>
+                                <span class="block text-[11px] text-stone-500">${item.desc}</span>
+                            </span>
+                        </span>
+                        <span class="text-xs font-extrabold text-[#ea4f2a]">+${item.amount}</span>
+                    </button>
+                `).join('');
+            }
+
+            // Render 3 Healthy Meal Ideas (Updates 2x per week)
+            const mealMenu = getCurrentMealMenu(sa.dayIndex, sa.weekdayShort);
+            const mealBadge = document.getElementById('meal-menu-badge');
+            if (mealBadge) mealBadge.textContent = mealMenu.badge;
+            const mealGrid = document.getElementById('meal-ideas-grid');
+            if (mealGrid) {
+                mealGrid.innerHTML = mealMenu.meals.map(meal => `
+                    <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df]">
+                        <div class="text-2xl mb-1.5">${meal.icon}</div>
+                        <div class="text-xs font-extrabold text-[#1f4733]">${meal.title}</div>
+                        <p class="text-[11px] text-stone-500 mt-1 leading-snug">${meal.desc}</p>
+                    </div>
+                `).join('');
+            }
+
+            // Render Family Progress & Quick Kudos Preview on Today tab
+            const homePreview = document.getElementById('home-family-preview');
+            if (homePreview) {
+                const others = state.family.filter(m => m.id !== active.id);
+                if (others.length === 0) {
+                    homePreview.innerHTML = `<p class="text-xs text-stone-400 text-center py-2">Add family members to track their progress here!</p>`;
+                } else {
+                    homePreview.innerHTML = others.map(m => {
+                        const pct = Math.min(100, Math.round((m.count / 100) * 100));
+                        return `
+                            <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df]">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-lg">${m.avatar}</span>
+                                        <span class="text-xs font-extrabold text-[#1f4733]">${m.name}</span>
+                                        <span class="text-[10px] font-semibold text-stone-500">🔥 ${m.streak}d • ${m.count}/100</span>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold ${m.count >= 100 ? 'text-emerald-600' : 'text-[#ea4f2a]'}">${pct}%</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-[#e6ddd0] overflow-hidden mb-2">
+                                    <div class="h-full rounded-full ${m.count >= 100 ? 'bg-emerald-500' : 'bg-[#ea4f2a]'} transition-all duration-500" style="width: ${pct}%"></div>
+                                </div>
+                                <div class="flex flex-wrap gap-1">
+                                    ${KUDOS_BADGES.map(b => `
+                                        <button onclick="sendKudos('${m.id}', '${m.name}', '${b}')" class="btn-bounce px-2 py-0.5 rounded-full bg-white border border-[#e6ddd0] hover:border-[#ea4f2a] text-[10px] font-bold text-stone-700 transition">
+                                            ${b}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
             // Render Family Circle
             const familyList = document.getElementById('family-list');
             familyList.innerHTML = state.family.map(m => {
@@ -593,20 +757,37 @@
             `).join('');
 
             // Render Kudos Feed
-            document.getElementById('kudos-feed').innerHTML = state.kudosFeed.map(k => `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df]">
-                    <div class="text-xs">
-                        <span class="font-bold text-[#1f4733]">${k.from}</span>
-                        <span class="text-stone-500"> cheered </span>
-                        <span class="font-bold text-[#1f4733]">${k.to}</span>
-                        <span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-white border border-[#e6ddd0] font-bold">${k.badge}</span>
+            const kudosFeedEl = document.getElementById('kudos-feed');
+            if (state.kudosFeed.length === 0) {
+                kudosFeedEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">No kudos yet — cheer on a family member to get started! 💌</p>`;
+            } else {
+                kudosFeedEl.innerHTML = state.kudosFeed.map(k => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df]">
+                        <div class="text-xs">
+                            <span class="font-bold text-[#1f4733]">${k.from}</span>
+                            <span class="text-stone-500"> cheered </span>
+                            <span class="font-bold text-[#1f4733]">${k.to}</span>
+                            <span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-white border border-[#e6ddd0] font-bold">${k.badge}</span>
+                        </div>
+                        <span class="text-[10px] font-semibold text-stone-400">${k.time}</span>
                     </div>
-                    <span class="text-[10px] font-semibold text-stone-400">${k.time}</span>
-                </div>
-            `).join('');
+                `).join('');
+            }
         }
 
         // Actions exposed to global window for inline onclick handlers
+        window.switchTab = function(target) {
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const isTarget = b.dataset.tab === target;
+                b.className = isTarget
+                    ? 'tab-btn py-2 rounded-lg text-sm font-bold transition bg-white text-[#1f4733] shadow-sm'
+                    : 'tab-btn py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-[#1f4733] transition';
+            });
+            ['today', 'family', 'badges'].forEach(t => {
+                document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+            });
+        };
+
         window.openLoginModal = () => document.getElementById('login-modal').classList.remove('hidden');
         window.closeLoginModal = () => document.getElementById('login-modal').classList.add('hidden');
 
@@ -773,16 +954,7 @@
 
         // Tab Switching
         document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.tab;
-                document.querySelectorAll('.tab-btn').forEach(b => {
-                    b.className = 'tab-btn py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-[#1f4733] transition';
-                });
-                btn.className = 'tab-btn py-2 rounded-lg text-sm font-bold transition bg-white text-[#1f4733] shadow-sm';
-                ['today', 'family', 'badges'].forEach(t => {
-                    document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
-                });
-            });
+            btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
         });
 
         async function syncProgress() {
