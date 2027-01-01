@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Mobile & Home Screen App Support (PWA Meta Tags) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Move100">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ea4f2a">
+    <link rel="apple-touch-icon" href="icon.png">
+    <title>Move100 — Daily Movement & Family Streak</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for 100-movement celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf7f2;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth circular progress ring animation */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        /* Custom soft card shadow */
+        .soft-card {
+            background: #ffffff;
+            border: 1px solid #f0e9df;
+            box-shadow: 0 4px 20px rgba(31, 71, 51, 0.05);
+        }
+        /* Subtle pop animation on button press */
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-[#faf7f2]/90 backdrop-blur-md border-b border-[#f0e9df]">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#ea4f2a] text-white flex items-center justify-center font-black text-sm shadow-sm">
+                    100
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-none tracking-tight text-[#1f4733]">Move100</h1>
+                    <p class="text-[11px] font-medium text-stone-500 mt-0.5">Family Daily Challenge</p>
+                </div>
+            </div>
+
+            <!-- Streak Pill & Sync Status -->
+            <div class="flex items-center gap-2">
+                <button onclick="openLoginModal()" id="active-user-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-[#e6ddd0] hover:border-[#ea4f2a] text-xs font-bold text-[#1f4733] shadow-xs transition">
+                    <span id="header-avatar">👩</span>
+                    <span id="header-user-name" class="max-w-[90px] truncate">Mom</span>
+                    <span class="text-[10px] text-stone-400">▾</span>
+                </button>
+                <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-200/70 text-stone-600">
+                    <span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span> Local Mode
+                </span>
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
+                    <span class="text-base leading-none">🔥</span>
+                    <span id="header-streak" class="font-extrabold text-amber-700 text-sm">5</span>
+                    <span class="text-[11px] font-bold text-amber-600 uppercase">Days</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-2xl w-full mx-auto px-4 pt-5 space-y-6 flex-1">
+
+        <!-- South African Date Banner & Active User Greeting -->
+        <section class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+                <p id="sa-date-label" class="text-xs font-bold uppercase tracking-wider text-[#ea4f2a]">Loading SA Calendar...</p>
+                <h2 id="user-greeting" class="text-lg font-extrabold text-[#1f4733]">Welcome back!</h2>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openEditProfileModal()" class="text-xs font-bold text-[#1f4733] bg-white border border-[#e6ddd0] hover:border-[#ea4f2a] px-2.5 py-1.5 rounded-full shadow-xs transition">
+                    ✏️ Edit Profile
+                </button>
+                <button onclick="openLoginModal()" class="text-xs font-bold text-stone-500 hover:text-[#1f4733] underline underline-offset-2">
+                    Switch User
+                </button>
+            </div>
+        </section>
+
+        <!-- 7-Day Duolingo-Style Streak Strip -->
+        <section class="soft-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500">Your Winning Streak</h2>
+                <span id="streak-status-text" class="text-xs font-semibold text-[#1f4733]">Keep the flame alive!</span>
+            </div>
+            <div id="week-strip" class="grid grid-cols-7 gap-2 text-center">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Navigation Tabs (Today / Family / Badges) -->
+        <div class="grid grid-cols-3 bg-[#efe9df] p-1 rounded-xl gap-1">
+            <button data-tab="today" class="tab-btn py-2 rounded-lg text-sm font-bold transition bg-white text-[#1f4733] shadow-sm">
+                Today
+            </button>
+            <button data-tab="family" class="tab-btn py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-[#1f4733] transition">
+                Family Circle
+            </button>
+            <button data-tab="badges" class="tab-btn py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-[#1f4733] transition">
+                Badges
+            </button>
+        </div>
+
+        <!-- TAB 1: TODAY'S 100 MOVEMENTS -->
+        <section id="tab-today" class="space-y-5">
+            <!-- Circular Progress Card -->
+            <div class="soft-card rounded-3xl p-6 text-center relative overflow-hidden">
+                <div class="relative w-56 h-56 mx-auto flex items-center justify-center">
+                    <svg class="w-full h-full" viewBox="0 0 200 200">
+                        <!-- Background Track -->
+                        <circle cx="100" cy="100" r="84" fill="none" stroke="#f0e9df" stroke-width="16"></circle>
+                        <!-- Animated Progress Arc -->
+                        <circle id="progress-circle" class="progress-ring-circle" cx="100" cy="100" r="84" fill="none" stroke="#ea4f2a" stroke-width="16" stroke-linecap="round" stroke-dasharray="527.79" stroke-dashoffset="527.79"></circle>
+                    </svg>
+                    <!-- Center Count -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="current-count" class="text-6xl font-black tracking-tight text-[#1f4733]">0</span>
+                        <span class="text-xs font-bold uppercase tracking-widest text-stone-400 mt-1">of 100 moves</span>
+                        <span id="goal-pill" class="hidden mt-2 px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                            Goal Reached! 🎉
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Quick-Add Buttons -->
+                <div class="grid grid-cols-4 gap-2.5 mt-6">
+                    <button onclick="addMovements(5, 'Quick Stretch')" class="btn-bounce py-3 rounded-2xl bg-[#faf7f2] border border-[#e6ddd0] hover:border-[#ea4f2a] font-extrabold text-[#1f4733] text-base transition">
+                        +5
+                    </button>
+                    <button onclick="addMovements(10, 'Gentle Set')" class="btn-bounce py-3 rounded-2xl bg-[#faf7f2] border border-[#e6ddd0] hover:border-[#ea4f2a] font-extrabold text-[#1f4733] text-base transition">
+                        +10
+                    </button>
+                    <button onclick="addMovements(25, 'Power Round')" class="btn-bounce py-3 rounded-2xl bg-[#ea4f2a] text-white shadow-md shadow-[#ea4f2a]/20 font-extrabold text-base transition">
+                        +25
+                    </button>
+                    <button onclick="addMovements(100, 'Full 100!')" class="btn-bounce py-3 rounded-2xl bg-[#1f4733] text-white font-extrabold text-base transition">
+                        +100
+                    </button>
+                </div>
+
+                <button onclick="resetToday()" class="mt-4 text-xs font-semibold text-stone-400 hover:text-red-500 transition">
+                    Reset today's count
+                </button>
+            </div>
+
+            <!-- Preset Gentle Movements -->
+            <div class="soft-card rounded-2xl p-5">
+                <h3 class="text-sm font-extrabold text-[#1f4733] mb-3">Quick Movement Ideas</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="addMovements(10, 'Shoulder Rolls')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-xl">🧘‍♀️</span>
+                            <span>
+                                <span class="block text-sm font-bold text-stone-800">Shoulder Rolls</span>
+                                <span class="block text-[11px] text-stone-500">Warmup & posture</span>
+                            </span>
+                        </span>
+                        <span class="text-xs font-extrabold text-[#ea4f2a]">+10</span>
+                    </button>
+                    <button onclick="addMovements(15, 'Wall Push-Ups')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-xl">💪</span>
+                            <span>
+                                <span class="block text-sm font-bold text-stone-800">Wall Push-Ups</span>
+                                <span class="block text-[11px] text-stone-500">Gentle strength</span>
+                            </span>
+                        </span>
+                        <span class="text-xs font-extrabold text-[#ea4f2a]">+15</span>
+                    </button>
+                    <button onclick="addMovements(20, 'Chair Squats')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-xl">🦵</span>
+                            <span>
+                                <span class="block text-sm font-bold text-stone-800">Chair Squats</span>
+                                <span class="block text-[11px] text-stone-500">Low-impact legs</span>
+                            </span>
+                        </span>
+                        <span class="text-xs font-extrabold text-[#ea4f2a]">+20</span>
+                    </button>
+                    <button onclick="addMovements(10, 'Seated Twists')" class="btn-bounce flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df] text-left hover:border-[#1f4733]/40 transition">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-xl">🌿</span>
+                            <span>
+                                <span class="block text-sm font-bold text-stone-800">Seated Twists</span>
+                                <span class="block text-[11px] text-stone-500">Core & spine</span>
+                            </span>
+                        </span>
+                        <span class="text-xs font-extrabold text-[#ea4f2a]">+10</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: FAMILY CIRCLE -->
+        <section id="tab-family" class="hidden space-y-4">
+            <div class="soft-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#1f4733]">Family Circle</h3>
+                        <p class="text-xs text-stone-500">Cheer each other on and send Kudos Badges</p>
+                    </div>
+                    <button onclick="openAddMemberModal()" class="btn-bounce px-3.5 py-2 rounded-xl bg-[#1f4733] text-white text-xs font-bold shadow-sm">
+                        + Add Member
+                    </button>
+                </div>
+                <div id="family-list" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: BADGES & KUDOS -->
+        <section id="tab-badges" class="hidden space-y-4">
+            <!-- Milestone Badges -->
+            <div class="soft-card rounded-2xl p-5">
+                <h3 class="text-base font-extrabold text-[#1f4733] mb-3">Streak Milestones</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="milestone-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Kudos Received Feed -->
+            <div class="soft-card rounded-2xl p-5">
+                <h3 class="text-base font-extrabold text-[#1f4733] mb-3">Recent Kudos</h3>
+                <div id="kudos-feed" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Add Family Member Modal -->
+    <div id="member-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-[#f0e9df]">
+            <h3 class="text-lg font-extrabold text-[#1f4733]">Add Family Member</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">Add Mom, Grandma, Sister, or Daughter to track together.</p>
+            <input id="new-member-name" type="text" placeholder="e.g. Grandma" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-[#ea4f2a] text-sm font-medium mb-3">
+            <div class="flex gap-2 mb-5" id="avatar-picker">
+                <button type="button" data-avatar="👵" class="avatar-opt w-10 h-10 rounded-full bg-amber-50 border-2 border-[#ea4f2a] text-xl">👵</button>
+                <button type="button" data-avatar="👩" class="avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👩</button>
+                <button type="button" data-avatar="👧" class="avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👧</button>
+                <button type="button" data-avatar="👱‍♀️" class="avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👱‍♀️</button>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeAddMemberModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 font-bold text-sm">Cancel</button>
+                <button onclick="saveNewMember()" class="flex-1 py-2.5 rounded-xl bg-[#ea4f2a] text-white font-bold text-sm">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Current User Profile Modal -->
+    <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-[#f0e9df]">
+            <h3 class="text-lg font-extrabold text-[#1f4733]">Edit Your Profile</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">Update your display name and icon.</p>
+            <input id="edit-profile-name" type="text" placeholder="Your name" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-[#ea4f2a] text-sm font-medium mb-3">
+            <div class="flex gap-2 flex-wrap mb-5" id="edit-avatar-picker">
+                <button type="button" data-avatar="👵" class="edit-avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👵</button>
+                <button type="button" data-avatar="👩" class="edit-avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👩</button>
+                <button type="button" data-avatar="👧" class="edit-avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👧</button>
+                <button type="button" data-avatar="👱‍♀️" class="edit-avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">👱‍♀️</button>
+                <button type="button" data-avatar="🧕" class="edit-avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">🧕</button>
+                <button type="button" data-avatar="🏃‍♀️" class="edit-avatar-opt w-10 h-10 rounded-full bg-stone-100 border-2 border-transparent text-xl">🏃‍♀️</button>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeEditProfileModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 font-bold text-sm">Cancel</button>
+                <button onclick="saveEditedProfile()" class="flex-1 py-2.5 rounded-xl bg-[#1f4733] text-white font-bold text-sm">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Login / Profile Switcher Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 bg-[#faf7f2]/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-[#f0e9df]">
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-[#ea4f2a] text-white flex items-center justify-center font-black text-base shadow-sm mb-3">100</div>
+                <h2 class="text-xl font-extrabold text-[#1f4733]">Who's moving today?</h2>
+                <p id="login-sa-date" class="text-xs font-semibold text-[#ea4f2a] mt-1">South African Calendar (SAST)</p>
+            </div>
+            <div id="login-profile-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1 mb-4">
+                <!-- Populated by JS -->
+            </div>
+            <div class="pt-3 border-t border-[#f0e9df] flex gap-2">
+                <button onclick="openAddMemberModal()" class="flex-1 py-2.5 rounded-xl bg-[#1f4733] text-white font-bold text-sm">
+                    + New Profile
+                </button>
+                <button onclick="closeLoginModal()" class="py-2.5 px-4 rounded-xl bg-stone-100 text-stone-600 font-bold text-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+    <!-- Main Application Script (Local State + Firebase Sync) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // READY-TO-PASTE FIREBASE CONFIG (For Vercel / Custom Hosting)
+        // Replace the placeholder values below with your own config from:
+        // console.firebase.google.com -> Project Settings -> General -> Your Apps
+        // ============================================================
+        const manualFirebaseConfig = {
+            apiKey: "PASTE_YOUR_API_KEY_HERE",
+            authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "PASTE_YOUR_PROJECT_ID",
+            storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "PASTE_YOUR_SENDER_ID",
+            appId: "PASTE_YOUR_APP_ID"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'move100-family';
+        let envConfig = {};
+        try {
+            envConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        } catch (e) {
+            envConfig = {};
+        }
+
+        const firebaseConfig = (envConfig && envConfig.apiKey)
+            ? envConfig
+            : (manualFirebaseConfig.apiKey !== "PASTE_YOUR_API_KEY_HERE" ? manualFirebaseConfig : null);
+
+        // ============================================================
+        // SOUTH AFRICAN CALENDAR HELPERS (Africa/Johannesburg - SAST)
+        // ============================================================
+        function getSADateInfo() {
+            const now = new Date();
+            const fullDate = new Intl.DateTimeFormat('en-ZA', {
+                timeZone: 'Africa/Johannesburg',
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(now);
+            const saDateKey = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Africa/Johannesburg',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(now); // YYYY-MM-DD
+            return { fullDate, saDateKey };
+        }
+
+        function buildSAWeekStrip(activeMember) {
+            const now = new Date();
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now.getTime() - i * 86400000);
+                const key = new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Africa/Johannesburg',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).format(d);
+                const label = new Intl.DateTimeFormat('en-ZA', {
+                    timeZone: 'Africa/Johannesburg',
+                    weekday: 'short'
+                }).format(d).slice(0, 1);
+                const dayNum = new Intl.DateTimeFormat('en-ZA', {
+                    timeZone: 'Africa/Johannesburg',
+                    day: 'numeric'
+                }).format(d);
+                const isToday = i === 0;
+                const done = activeMember.completedDates?.includes(key) || (isToday && activeMember.count >= 100);
+                days.push({ key, label, dayNum, isToday, done });
+            }
+            return days;
+        }
+
+        const STORAGE_KEY = 'move100_sa_family_v2';
+        const { saDateKey: TODAY_SA_KEY } = getSADateInfo();
+
+        const defaultState = {
+            lastDateKey: TODAY_SA_KEY,
+            activeUserId: null,
+            family: [
+                { id: 'grandma', name: 'Grandma', avatar: '👵', count: 100, streak: 7, kudos: 4, completedDates: [TODAY_SA_KEY] },
+                { id: 'mom', name: 'Mom (Roelene)', avatar: '👩', count: 35, streak: 5, kudos: 3, completedDates: [] },
+                { id: 'sister', name: 'Sister', avatar: '👧', count: 50, streak: 3, kudos: 2, completedDates: [] }
+            ],
+            kudosFeed: [
+                { from: 'Grandma', to: 'Mom (Roelene)', badge: '🔥 On Fire!', time: '10m ago' },
+                { from: 'Sister', to: 'Grandma', badge: '👑 Move Queen', time: '1h ago' }
+            ],
+            selectedAvatar: '👵'
+        };
+
+        // Load saved state from localStorage
+        let state = defaultState;
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                state = { ...defaultState, ...JSON.parse(saved) };
+            }
+        } catch (e) {
+            console.warn("Could not read localStorage:", e);
+        }
+
+        // Daily rollover check for SA calendar midnight
+        if (state.lastDateKey !== TODAY_SA_KEY) {
+            state.family.forEach(m => { m.count = 0; });
+            state.lastDateKey = TODAY_SA_KEY;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Could not save to localStorage:", e);
+            }
+        }
+
+        function getActiveUser() {
+            return state.family.find(m => m.id === state.activeUserId) || state.family[0] || null;
+        }
+
+        const KUDOS_BADGES = ['🔥 On Fire!', '💪 So Strong', '👑 Move Queen', '💖 Proud of You'];
+        let db = null, auth = null, user = null;
+
+        // UI Elements
+        const progressCircle = document.getElementById('progress-circle');
+        const circumference = 2 * Math.PI * 84; // 527.79
+        progressCircle.style.strokeDasharray = circumference;
+
+        function showToast(msg, emoji = '✨') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-full bg-[#1f4733] text-white text-xs font-bold shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2';
+            toast.innerHTML = `<span>${emoji}</span><span>${msg}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        function renderLoginList() {
+            const list = document.getElementById('login-profile-list');
+            if (!list) return;
+            if (state.family.length === 0) {
+                list.innerHTML = `<p class="text-center text-xs text-stone-400 py-4">No profiles yet. Click "+ New Profile" to start!</p>`;
+                return;
+            }
+            list.innerHTML = state.family.map(m => `
+                <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-[#faf7f2] border border-[#efe9df] hover:border-[#ea4f2a] transition">
+                    <button onclick="loginAs('${m.id}')" class="flex-1 flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-full bg-white border border-[#e6ddd0] flex items-center justify-center text-xl shadow-xs">
+                            ${m.avatar}
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm text-[#1f4733]">${m.name}</div>
+                            <div class="text-[11px] font-semibold text-stone-500">🔥 ${m.streak}-day streak • ${m.count}/100 today</div>
+                        </div>
+                    </button>
+                    <button onclick="deleteMember('${m.id}')" title="Delete profile" class="p-2 rounded-xl text-stone-400 hover:text-red-600 hover:bg-red-50 transition text-xs font-bold">
+                        🗑️
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderApp() {
+            const sa = getSADateInfo();
+            document.getElementById('sa-date-label').textContent = `🇿🇦 ${sa.fullDate}`;
+            document.getElementById('login-sa-date').textContent = `🇿🇦 ${sa.fullDate} (SAST)`;
+            renderLoginList();
+
+            const active = getActiveUser();
+            if (!active) {
+                document.getElementById('header-user-name').textContent = 'Sign In';
+                document.getElementById('header-avatar').textContent = '👤';
+                document.getElementById('user-greeting').textContent = 'Create a profile to begin';
+                document.getElementById('current-count').textContent = '0';
+                document.getElementById('header-streak').textContent = '0';
+                return;
+            }
+
+            // Update Header & Greeting for Logged-in User
+            document.getElementById('header-user-name').textContent = active.name;
+            document.getElementById('header-avatar').textContent = active.avatar;
+            document.getElementById('user-greeting').textContent = `Hi, ${active.name}!`;
+
+            // Update Ring & Count
+            const clamped = Math.min(active.count, 100);
+            const offset = circumference - (clamped / 100) * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            progressCircle.style.stroke = active.count >= 100 ? '#10b981' : '#ea4f2a';
+            document.getElementById('current-count').textContent = active.count;
+            document.getElementById('header-streak').textContent = active.streak;
+
+            const goalPill = document.getElementById('goal-pill');
+            if (active.count >= 100) {
+                goalPill.classList.remove('hidden');
+                document.getElementById('streak-status-text').textContent = 'Daily goal crushed! 🔥';
+            } else {
+                goalPill.classList.add('hidden');
+                document.getElementById('streak-status-text').textContent = `${100 - active.count} moves to keep your streak`;
+            }
+
+            // Render 7-day SA Calendar strip
+            const weekDays = buildSAWeekStrip(active);
+            const weekStrip = document.getElementById('week-strip');
+            weekStrip.innerHTML = weekDays.map(w => `
+                <div class="flex flex-col items-center gap-1">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${w.done ? 'bg-[#ea4f2a] text-white shadow-sm' : 'bg-[#f0e9df] text-stone-400'} ${w.isToday ? 'ring-2 ring-[#1f4733] ring-offset-2 ring-offset-white' : ''}">
+                        ${w.done ? '🔥' : w.dayNum}
+                    </div>
+                    <span class="text-[10px] font-bold ${w.isToday ? 'text-[#ea4f2a]' : 'text-stone-500'}">${w.label}</span>
+                </div>
+            `).join('');
+
+            // Render Family Circle
+            const familyList = document.getElementById('family-list');
+            familyList.innerHTML = state.family.map(m => {
+                const pct = Math.min(100, Math.round((m.count / 100) * 100));
+                const isMe = m.id === active.id;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-[#faf7f2] border ${isMe ? 'border-[#ea4f2a]/60' : 'border-[#efe9df]'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-full bg-white border border-[#e6ddd0] flex items-center justify-center text-xl shadow-xs">
+                                    ${m.avatar}
+                                </div>
+                                <div>
+                                    <div class="font-extrabold text-sm text-[#1f4733] flex items-center gap-1.5">
+                                        ${m.name}
+                                        ${isMe ? '<span class="px-1.5 py-0.5 rounded-md bg-[#ea4f2a]/10 text-[#ea4f2a] text-[10px] font-bold">YOU</span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] font-semibold text-stone-500">🔥 ${m.streak}-day streak • ${m.count}/100</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold ${m.count >= 100 ? 'text-emerald-600' : 'text-[#ea4f2a]'}">${pct}%</span>
+                                <button onclick="deleteMember('${m.id}')" title="Delete ${m.name}" class="text-stone-300 hover:text-red-500 transition text-sm">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-[#e6ddd0] overflow-hidden mb-3">
+                            <div class="h-full rounded-full ${m.count >= 100 ? 'bg-emerald-500' : 'bg-[#ea4f2a]'} transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${KUDOS_BADGES.map(b => `
+                                <button onclick="sendKudos('${m.id}', '${m.name}', '${b}')" class="btn-bounce px-2.5 py-1 rounded-full bg-white border border-[#e6ddd0] hover:border-[#ea4f2a] text-[11px] font-bold text-stone-700 transition">
+                                    ${b}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Milestones
+            const milestones = [
+                { icon: '🏅', title: 'First 100', req: active.count >= 100 || active.streak >= 1 },
+                { icon: '🔥', title: '3-Day Spark', req: active.streak >= 3 },
+                { icon: '👑', title: '7-Day Queen', req: active.streak >= 7 },
+                { icon: '💎', title: '30-Day Hero', req: active.streak >= 30 }
+            ];
+            document.getElementById('milestone-grid').innerHTML = milestones.map(ms => `
+                <div class="p-3 rounded-2xl border text-center ${ms.req ? 'bg-amber-50/70 border-amber-200' : 'bg-stone-50 border-stone-200 opacity-50 grayscale'}">
+                    <div class="text-2xl mb-1">${ms.icon}</div>
+                    <div class="text-xs font-extrabold text-[#1f4733]">${ms.title}</div>
+                    <div class="text-[10px] font-semibold text-stone-500 mt-0.5">${ms.req ? 'Unlocked!' : 'Locked'}</div>
+                </div>
+            `).join('');
+
+            // Render Kudos Feed
+            document.getElementById('kudos-feed').innerHTML = state.kudosFeed.map(k => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-[#faf7f2] border border-[#efe9df]">
+                    <div class="text-xs">
+                        <span class="font-bold text-[#1f4733]">${k.from}</span>
+                        <span class="text-stone-500"> cheered </span>
+                        <span class="font-bold text-[#1f4733]">${k.to}</span>
+                        <span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-white border border-[#e6ddd0] font-bold">${k.badge}</span>
+                    </div>
+                    <span class="text-[10px] font-semibold text-stone-400">${k.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // Actions exposed to global window for inline onclick handlers
+        window.openLoginModal = () => document.getElementById('login-modal').classList.remove('hidden');
+        window.closeLoginModal = () => document.getElementById('login-modal').classList.add('hidden');
+
+        window.loginAs = function(id) {
+            state.activeUserId = id;
+            saveState();
+            const active = getActiveUser();
+            closeLoginModal();
+            renderApp();
+            if (active) showToast(`Logged in as ${active.name}`, active.avatar);
+        };
+
+        window.addMovements = function(amount, label) {
+            const active = getActiveUser();
+            if (!active) { openLoginModal(); return; }
+            const prev = active.count;
+            active.count += amount;
+            showToast(`+${amount} ${label}!`, '🎉');
+            if (prev < 100 && active.count >= 100) {
+                active.completedDates = active.completedDates || [];
+                if (!active.completedDates.includes(TODAY_SA_KEY)) {
+                    active.completedDates.push(TODAY_SA_KEY);
+                    active.streak += 1;
+                }
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                }
+                showToast('100 Movements Complete! Streak +1!', '🔥');
+            }
+            saveState();
+            renderApp();
+            syncProgress();
+        };
+
+        window.resetToday = function() {
+            const active = getActiveUser();
+            if (!active) return;
+            active.count = 0;
+            active.completedDates = (active.completedDates || []).filter(d => d !== TODAY_SA_KEY);
+            saveState();
+            showToast(`${active.name}'s count reset to 0`, '↺');
+            renderApp();
+            syncProgress();
+        };
+
+        window.sendKudos = function(memberId, name, badge) {
+            const active = getActiveUser();
+            const fromName = active ? active.name : 'Family';
+            state.kudosFeed.unshift({ from: fromName, to: name, badge, time: 'Just now' });
+            saveState();
+            showToast(`Sent ${badge} to ${name}!`, '💌');
+            renderApp();
+            if (db && user) {
+                addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'kudos'), {
+                    from: fromName, to: name, badge, createdAt: Date.now()
+                }).catch(console.error);
+            }
+        };
+
+        window.openAddMemberModal = () => document.getElementById('member-modal').classList.remove('hidden');
+        window.closeAddMemberModal = () => document.getElementById('member-modal').classList.add('hidden');
+
+        // Edit Profile Modal state & handlers
+        let editSelectedAvatar = '👩';
+
+        window.openEditProfileModal = function() {
+            const active = getActiveUser();
+            if (!active) { openLoginModal(); return; }
+            document.getElementById('edit-profile-name').value = active.name;
+            editSelectedAvatar = active.avatar;
+            document.querySelectorAll('.edit-avatar-opt').forEach(btn => {
+                const isSelected = btn.dataset.avatar === editSelectedAvatar;
+                btn.classList.toggle('border-[#ea4f2a]', isSelected);
+                btn.classList.toggle('bg-amber-50', isSelected);
+                btn.classList.toggle('border-transparent', !isSelected);
+            });
+            document.getElementById('edit-profile-modal').classList.remove('hidden');
+        };
+
+        window.closeEditProfileModal = () => document.getElementById('edit-profile-modal').classList.add('hidden');
+
+        window.saveEditedProfile = function() {
+            const active = getActiveUser();
+            if (!active) return;
+            const newName = document.getElementById('edit-profile-name').value.trim();
+            if (!newName) {
+                showToast('Please enter a name', '⚠️');
+                return;
+            }
+            const oldName = active.name;
+            active.name = newName;
+            active.avatar = editSelectedAvatar;
+            // Keep kudos feed names in sync
+            state.kudosFeed.forEach(k => {
+                if (k.from === oldName) k.from = newName;
+                if (k.to === oldName) k.to = newName;
+            });
+            saveState();
+            closeEditProfileModal();
+            showToast(`Profile updated to ${newName}!`, editSelectedAvatar);
+            renderApp();
+            syncProgress();
+        };
+
+        document.querySelectorAll('.edit-avatar-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.edit-avatar-opt').forEach(b => {
+                    b.classList.remove('border-[#ea4f2a]', 'bg-amber-50');
+                    b.classList.add('border-transparent');
+                });
+                btn.classList.add('border-[#ea4f2a]', 'bg-amber-50');
+                btn.classList.remove('border-transparent');
+                editSelectedAvatar = btn.dataset.avatar;
+            });
+        });
+
+        window.saveNewMember = function() {
+            const input = document.getElementById('new-member-name');
+            const name = input.value.trim();
+            if (!name) return;
+            const newMember = {
+                id: 'm-' + Date.now(),
+                name,
+                avatar: state.selectedAvatar,
+                count: 0,
+                streak: 0,
+                kudos: 0,
+                completedDates: []
+            };
+            state.family.push(newMember);
+            state.activeUserId = newMember.id;
+            saveState();
+            input.value = '';
+            closeAddMemberModal();
+            closeLoginModal();
+            showToast(`${name} joined and is logged in!`, '🙌');
+            renderApp();
+            if (db && user) {
+                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family', newMember.id), newMember).catch(console.error);
+            }
+        };
+
+        window.deleteMember = function(id) {
+            const target = state.family.find(m => m.id === id);
+            if (!target) return;
+            state.family = state.family.filter(m => m.id !== id);
+            if (state.activeUserId === id) {
+                state.activeUserId = state.family[0]?.id || null;
+            }
+            saveState();
+            showToast(`Deleted profile: ${target.name}`, '🗑️');
+            renderApp();
+            if (!state.activeUserId) openLoginModal();
+        };
+
+        // Avatar Picker
+        document.querySelectorAll('.avatar-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('border-[#ea4f2a]', 'bg-amber-50'));
+                btn.classList.add('border-[#ea4f2a]', 'bg-amber-50');
+                state.selectedAvatar = btn.dataset.avatar;
+            });
+        });
+
+        // Tab Switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.className = 'tab-btn py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-[#1f4733] transition';
+                });
+                btn.className = 'tab-btn py-2 rounded-lg text-sm font-bold transition bg-white text-[#1f4733] shadow-sm';
+                ['today', 'family', 'badges'].forEach(t => {
+                    document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+                });
+            });
+        });
+
+        async function syncProgress() {
+            if (!db || !user) return;
+            const active = getActiveUser();
+            if (!active) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'family', active.id), {
+                    ...active,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.error("Sync error:", e);
+            }
+        }
+
+        async function initCloudSync() {
+            const syncBadge = document.getElementById('sync-badge');
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                console.warn("Cloud configuration not found; running in local session mode.");
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                user = auth.currentUser;
+                if (syncBadge) {
+                    syncBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud Synced';
+                }
+            } catch (err) {
+                console.error("Firebase init failed, continuing in local mode:", err);
+            }
+        }
+
+        // Initial render + cloud check
+        renderApp();
+        if (state.activeUserId && state.family.some(m => m.id === state.activeUserId)) {
+            closeLoginModal();
+        }
+        initCloudSync();
+    </script>
+</body>
+</html>
