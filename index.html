@@ -321,6 +321,8 @@
         // Replace the placeholder values below with your own config from:
         // console.firebase.google.com -> Project Settings -> General -> Your Apps
         // ============================================================
+        const GOOGLE_SHEETS_SYNC_URL = "https://script.google.com/macros/s/AKfycby6W8cu2zKV-Ey7CHES11HSEcTix4xV289izaaI_4EQga6Abhp2qAeupF8RRnX9y7M9/exec";
+
         const manualFirebaseConfig = {
             apiKey: "PASTE_YOUR_API_KEY_HERE",
             authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
@@ -524,6 +526,61 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {
                 console.warn("Could not save to localStorage:", e);
+            }
+            pushToGoogleSheets();
+        }
+
+        async function pushToGoogleSheets() {
+            if (!GOOGLE_SHEETS_SYNC_URL) return;
+            try {
+                const payload = {
+                    lastDateKey: state.lastDateKey,
+                    family: state.family,
+                    kudosFeed: state.kudosFeed,
+                    updatedAt: Date.now()
+                };
+                await fetch(GOOGLE_SHEETS_SYNC_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const syncBadge = document.getElementById('sync-badge');
+                if (syncBadge) {
+                    syncBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sheets Synced';
+                }
+            } catch (e) {
+                console.warn("Google Sheets push error:", e);
+            }
+        }
+
+        async function pullFromGoogleSheets() {
+            if (!GOOGLE_SHEETS_SYNC_URL) return;
+            const syncBadge = document.getElementById('sync-badge');
+            try {
+                const res = await fetch(GOOGLE_SHEETS_SYNC_URL + '?t=' + Date.now());
+                const data = await res.json();
+                if (data && !data.empty && Array.isArray(data.family) && data.family.length > 0) {
+                    state.family = data.family;
+                    if (Array.isArray(data.kudosFeed)) state.kudosFeed = data.kudosFeed;
+                    if (data.lastDateKey) state.lastDateKey = data.lastDateKey;
+                    // Daily rollover check for SA calendar midnight
+                    if (state.lastDateKey !== TODAY_SA_KEY) {
+                        state.family.forEach(m => { m.count = 0; });
+                        state.lastDateKey = TODAY_SA_KEY;
+                        pushToGoogleSheets();
+                    }
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                    renderApp();
+                } else {
+                    // First run: seed the Google Sheet with Roelene, Mamma Joanie, and Lize
+                    pushToGoogleSheets();
+                }
+                if (syncBadge) {
+                    syncBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sheets Synced';
+                }
+            } catch (e) {
+                console.warn("Google Sheets pull error:", e);
             }
         }
 
@@ -1001,6 +1058,8 @@
         if (state.activeUserId && state.family.some(m => m.id === state.activeUserId)) {
             closeLoginModal();
         }
+        pullFromGoogleSheets();
+        setInterval(pullFromGoogleSheets, 30000);
         initCloudSync();
     </script>
 </body>
